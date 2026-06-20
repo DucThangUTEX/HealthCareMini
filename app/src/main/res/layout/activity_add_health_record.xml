@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/health_background">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:id="@+id/textScreenTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Thêm bản ghi sức khỏe"
+            android:textColor="@color/health_text"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/editDate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:hint="Ngày (yyyy-MM-dd)"
+            android:inputType="date" />
+
+        <EditText
+            android:id="@+id/editWeight"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Cân nặng hôm nay (kg)"
+            android:inputType="numberDecimal" />
+
+        <TextView
+            android:id="@+id/textBmiPreview"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="BMI sẽ được tính tự động."
+            android:textColor="@color/health_muted" />
+
+        <EditText
+            android:id="@+id/editWater"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Tổng nước đã uống (ml)"
+            android:inputType="number" />
+
+        <TextView
+            android:id="@+id/textWaterPercent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Hoàn thành nước: --"
+            android:textColor="@color/health_muted" />
+
+        <EditText
+            android:id="@+id/editSleep"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Số giờ ngủ"
+            android:inputType="numberDecimal" />
+
+        <EditText
+            android:id="@+id/editMeals"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="top"
+            android:hint="Mô tả bữa ăn, ví dụ: sáng ăn bún bò..."
+            android:inputType="textMultiLine"
+            android:minLines="3" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/buttonEstimateCalories"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="Ước tính calo bằng AI" />
+
+        <ProgressBar
+            android:id="@+id/progressAiCalories"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:visibility="gone" />
+
+        <EditText
+            android:id="@+id/editCalories"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Tổng calo ước tính hoặc nhập tay"
+            android:inputType="number" />
+
+        <TextView
+            android:id="@+id/textCaloriesWarning"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/health_warning" />
+
+        <EditText
+            android:id="@+id/editNote"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="top"
+            android:hint="Ghi chú sức khỏe"
+            android:inputType="textMultiLine"
+            android:minLines="2" />
+
+        <TextView
+            android:id="@+id/textExistingInsight"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textColor="@color/health_muted"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/buttonSaveRecord"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="Lưu bản ghi" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/buttonDeleteRecord"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Xóa bản ghi"
+            android:visibility="gone" />
+    </LinearLayout>
+</ScrollView>

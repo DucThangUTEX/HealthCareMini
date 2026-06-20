@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="health_primary">#1B8A72</color>
+    <color name="health_primary_dark">#0F5F50</color>
+    <color name="health_secondary">#E8F7F3</color>
+    <color name="health_background">#F6FBFA</color>
+    <color name="health_text">#1F2933</color>
+    <color name="health_muted">#64748B</color>
+    <color name="health_warning">#B45309</color>
+</resources>

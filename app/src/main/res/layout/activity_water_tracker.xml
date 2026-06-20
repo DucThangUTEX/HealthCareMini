@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/health_background"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Lượng nước đã uống"
+        android:textColor="@color/health_text"
+        android:textSize="24sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/textWaterTarget"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:text="Mục tiêu: --"
+        android:textColor="@color/health_text" />
+
+    <TextView
+        android:id="@+id/textWaterTotal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Đã uống: --"
+        android:textColor="@color/health_text"
+        android:textSize="22sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/textWaterProgress"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Hoàn thành: --"
+        android:textColor="@color/health_muted" />
+
+    <ProgressBar
+        android:id="@+id/progressWaterTracker"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="14dp"
+        android:layout_marginTop="10dp"
+        android:max="100" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/buttonAdd100"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:text="+100ml" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/buttonAdd250"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="+250ml" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/buttonAdd500"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="+500ml" />
+</LinearLayout>
