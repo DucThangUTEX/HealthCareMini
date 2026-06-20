@@ -54,6 +54,7 @@ public class AddHealthRecordActivity extends AppCompatActivity {
     private final AIService aiService = new AIService();
     private long editingRecordId = -1;
     private int currentUserId;
+    private boolean isAiLoading;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -149,6 +150,9 @@ public class AddHealthRecordActivity extends AppCompatActivity {
     }
 
     private void estimateCalories() {
+        if (isAiLoading) {
+            return;
+        }
         String mealsText = editMeals.getText().toString().trim();
         if (mealsText.isEmpty()) {
             ToastUtils.showShort(this, "Vui lòng nhập mô tả bữa ăn");
@@ -163,10 +167,20 @@ public class AddHealthRecordActivity extends AppCompatActivity {
                 textCaloriesWarning.setText(result.note);
                 ToastUtils.showShort(this, "Đã ước tính calo bằng AI");
             } else {
-                editCalories.setText(String.valueOf(Constants.DEFAULT_FALLBACK_CALORIES));
-                textCaloriesWarning.setText("Không thể kết nối AI lúc này. App tạm dùng "
-                        + Constants.DEFAULT_FALLBACK_CALORIES + " kcal, bạn có thể nhập tay.");
-                ToastUtils.showLong(this, result.errorMessage);
+                String errorMessage = result.errorMessage == null ? "" : result.errorMessage;
+                if (isQuotaError(errorMessage)) {
+                    String quotaMessage = "Gemini đang bị giới hạn quota, bạn có thể nhập calo thủ công hoặc thử lại sau.";
+                    textCaloriesWarning.setText(quotaMessage);
+                    ToastUtils.showLong(this, quotaMessage);
+                } else {
+                    if (errorMessage.trim().isEmpty()) {
+                        errorMessage = "Không thể kết nối AI lúc này, bạn có thể nhập calo thủ công.";
+                    }
+                    editCalories.setText(String.valueOf(Constants.DEFAULT_FALLBACK_CALORIES));
+                    textCaloriesWarning.setText("Không thể kết nối AI lúc này. App tạm dùng "
+                            + Constants.DEFAULT_FALLBACK_CALORIES + " kcal, bạn có thể nhập tay.");
+                    ToastUtils.showLong(this, errorMessage);
+                }
             }
         });
     }
@@ -258,9 +272,18 @@ public class AddHealthRecordActivity extends AppCompatActivity {
     }
 
     private void setAiLoading(boolean loading) {
+        isAiLoading = loading;
         progressAiCalories.setVisibility(loading ? View.VISIBLE : View.GONE);
         buttonEstimateCalories.setEnabled(!loading);
         buttonEstimateCalories.setText(loading ? "Đang ước tính..." : "Ước tính calo bằng AI");
+    }
+
+    private boolean isQuotaError(String message) {
+        String normalized = message == null ? "" : message.toLowerCase(Locale.getDefault());
+        return normalized.contains("429")
+                || normalized.contains("quota")
+                || normalized.contains("rate limit")
+                || normalized.contains("giới hạn");
     }
 
     private void addWatcher(EditText editText, Runnable afterChanged) {

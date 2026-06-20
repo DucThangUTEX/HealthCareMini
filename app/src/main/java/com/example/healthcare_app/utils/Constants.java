@@ -10,9 +10,15 @@ public final class Constants {
     public static final String DATE_FORMAT = "yyyy-MM-dd";
     public static final String DATE_TIME_FORMAT = "yyyy-MM-dd HH:mm:ss";
 
-    public static final String GEMINI_MODEL = "gemini-2.0-flash";
-    public static final String GEMINI_ENDPOINT =
-            "https://generativelanguage.googleapis.com/v1beta/models/" + GEMINI_MODEL + ":generateContent";
+    public static final String GEMINI_PRIMARY_MODEL = "gemini-2.5-flash-lite";
+    public static final String[] GEMINI_FALLBACK_MODELS = {
+            GEMINI_PRIMARY_MODEL,
+            "gemini-2.5-flash"
+    };
+
+    public static String getGeminiEndpoint(String model) {
+        return "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent";
+    }
 
     public static final int DEFAULT_FALLBACK_CALORIES = 400;
     public static final String NOTIFICATION_CHANNEL_ID = "healthcare_reminders";
