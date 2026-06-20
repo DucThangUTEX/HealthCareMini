@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
@@ -27,6 +28,7 @@ import com.example.healthcare_app.utils.DateUtils;
 import com.example.healthcare_app.utils.NotificationUtils;
 import com.example.healthcare_app.utils.SessionManager;
 import com.example.healthcare_app.utils.ToastUtils;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.button.MaterialButton;
 
 import java.util.List;
@@ -34,7 +36,10 @@ import java.util.Locale;
 
 public class HomeActivity extends AppCompatActivity {
     private static final int REQUEST_NOTIFICATIONS = 2001;
+    private static final String KEY_SELECTED_TAB = "selected_tab";
 
+    private View tabDashboard;
+    private View tabSettings;
     private TextView textWelcome;
     private TextView textWeight;
     private TextView textBmi;
@@ -52,6 +57,7 @@ public class HomeActivity extends AppCompatActivity {
     private AIInsightDao insightDao;
     private SessionManager sessionManager;
     private int currentUserId;
+    private int selectedTabId = R.id.navDashboard;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -74,6 +80,7 @@ public class HomeActivity extends AppCompatActivity {
 
         bindViews();
         setupButtons();
+        setupBottomNavigation(savedInstanceState);
         requestNotificationPermissionIfNeeded();
     }
 
@@ -83,7 +90,15 @@ public class HomeActivity extends AppCompatActivity {
         refreshDashboard();
     }
 
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(KEY_SELECTED_TAB, selectedTabId);
+    }
+
     private void bindViews() {
+        tabDashboard = findViewById(R.id.tabDashboard);
+        tabSettings = findViewById(R.id.tabSettings);
         textWelcome = findViewById(R.id.textWelcome);
         textWeight = findViewById(R.id.textWeight);
         textBmi = findViewById(R.id.textBmi);
@@ -122,6 +137,27 @@ public class HomeActivity extends AppCompatActivity {
             intent.putExtra("date", DateUtils.today());
             startActivity(intent);
         });
+    }
+
+    private void setupBottomNavigation(Bundle savedInstanceState) {
+        BottomNavigationView bottomNavigation = findViewById(R.id.bottomNavigation);
+        selectedTabId = savedInstanceState == null
+                ? R.id.navDashboard
+                : savedInstanceState.getInt(KEY_SELECTED_TAB, R.id.navDashboard);
+
+        bottomNavigation.setOnItemSelectedListener(item -> {
+            showTab(item.getItemId());
+            return true;
+        });
+        bottomNavigation.setSelectedItemId(selectedTabId);
+        showTab(selectedTabId);
+    }
+
+    private void showTab(int itemId) {
+        boolean showSettings = itemId == R.id.navSettings;
+        tabDashboard.setVisibility(showSettings ? View.GONE : View.VISIBLE);
+        tabSettings.setVisibility(showSettings ? View.VISIBLE : View.GONE);
+        selectedTabId = showSettings ? R.id.navSettings : R.id.navDashboard;
     }
 
     private void refreshDashboard() {

@@ -1,31 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/health_background">
+    android:background="@color/health_background"
+    android:orientation="vertical">
 
-    <LinearLayout
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
-        <TextView
-            android:id="@+id/textWelcome"
+        <ScrollView
+            android:id="@+id/tabDashboard"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="HealthCare Mini"
-            android:textColor="@color/health_text"
-            android:textSize="26sp"
-            android:textStyle="bold" />
-
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            app:cardCornerRadius="8dp"
-            app:cardUseCompatPadding="true">
+            android:layout_height="match_parent"
+            android:fillViewport="true">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -34,62 +24,158 @@
                 android:padding="16dp">
 
                 <TextView
-                    android:id="@+id/textWeight"
+                    android:id="@+id/textWelcome"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Cân nặng: --"
+                    android:text="HealthCare Mini"
+                    android:textColor="@color/health_text"
+                    android:textSize="26sp"
+                    android:textStyle="bold" />
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    app:cardCornerRadius="8dp"
+                    app:cardUseCompatPadding="true">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <TextView
+                            android:id="@+id/textWeight"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Cân nặng: --"
+                            android:textColor="@color/health_text"
+                            android:textSize="18sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/textBmi"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="BMI: --"
+                            android:textColor="@color/health_text" />
+
+                        <TextView
+                            android:id="@+id/textCalories"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="Calo: --"
+                            android:textColor="@color/health_text" />
+
+                        <TextView
+                            android:id="@+id/textWater"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="Nước: --"
+                            android:textColor="@color/health_text" />
+
+                        <ProgressBar
+                            android:id="@+id/progressWater"
+                            style="?android:attr/progressBarStyleHorizontal"
+                            android:layout_width="match_parent"
+                            android:layout_height="10dp"
+                            android:layout_marginTop="8dp"
+                            android:max="100"
+                            android:progress="0" />
+
+                        <TextView
+                            android:id="@+id/textSleep"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="Giấc ngủ: --"
+                            android:textColor="@color/health_text" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:cardCornerRadius="8dp"
+                    app:cardUseCompatPadding="true">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Lời khuyên hôm nay"
+                            android:textColor="@color/health_text"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/textInsight"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="Chưa có lời khuyên AI cho hôm nay."
+                            android:textColor="@color/health_muted" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <TextView
+                    android:id="@+id/textReminder"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Nhắc nhở gần nhất: --"
+                    android:textColor="@color/health_text" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:text="Theo dõi hằng ngày"
                     android:textColor="@color/health_text"
                     android:textSize="18sp"
                     android:textStyle="bold" />
 
-                <TextView
-                    android:id="@+id/textBmi"
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/buttonAddRecord"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:text="BMI: --"
-                    android:textColor="@color/health_text" />
+                    android:layout_marginTop="10dp"
+                    android:text="Thêm bản ghi hôm nay" />
 
-                <TextView
-                    android:id="@+id/textCalories"
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/buttonAnalyzeAi"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:text="Calo: --"
-                    android:textColor="@color/health_text" />
+                    android:text="Phân tích bằng AI" />
 
-                <TextView
-                    android:id="@+id/textWater"
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/buttonWater"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:text="Nước: --"
-                    android:textColor="@color/health_text" />
+                    android:text="Theo dõi nước uống" />
 
-                <ProgressBar
-                    android:id="@+id/progressWater"
-                    style="?android:attr/progressBarStyleHorizontal"
-                    android:layout_width="match_parent"
-                    android:layout_height="10dp"
-                    android:layout_marginTop="8dp"
-                    android:max="100"
-                    android:progress="0" />
-
-                <TextView
-                    android:id="@+id/textSleep"
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/buttonStats"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="Giấc ngủ: --"
-                    android:textColor="@color/health_text" />
+                    android:text="Thống kê" />
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </ScrollView>
 
-        <com.google.android.material.card.MaterialCardView
+        <ScrollView
+            android:id="@+id/tabSettings"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:cardCornerRadius="8dp"
-            app:cardUseCompatPadding="true">
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:visibility="gone">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -100,76 +186,99 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Lời khuyên hôm nay"
+                    android:text="Cài đặt"
                     android:textColor="@color/health_text"
+                    android:textSize="26sp"
                     android:textStyle="bold" />
 
                 <TextView
-                    android:id="@+id/textInsight"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="Chưa có lời khuyên AI cho hôm nay."
+                    android:layout_marginTop="6dp"
+                    android:text="Quản lý hồ sơ cá nhân, nhắc hẹn và lịch sử sức khỏe."
                     android:textColor="@color/health_muted" />
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    app:cardCornerRadius="8dp"
+                    app:cardUseCompatPadding="true">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Thông tin cá nhân"
+                            android:textColor="@color/health_text"
+                            android:textStyle="bold" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/buttonProfile"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:text="Chỉnh sửa hồ sơ" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:cardCornerRadius="8dp"
+                    app:cardUseCompatPadding="true">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Dữ liệu sức khỏe"
+                            android:textColor="@color/health_text"
+                            android:textStyle="bold" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/buttonHistory"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:text="Lịch sử sức khỏe" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/buttonReminder"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Cài nhắc hẹn" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/buttonLogout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="&#272;&#259;ng xu&#7845;t"
+                    app:backgroundTint="@color/health_warning" />
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </ScrollView>
+    </FrameLayout>
 
-        <TextView
-            android:id="@+id/textReminder"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Nhắc nhở gần nhất: --"
-            android:textColor="@color/health_text" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/buttonAddRecord"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="Thêm bản ghi hôm nay" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/buttonAnalyzeAi"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Phân tích bằng AI" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/buttonWater"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Theo dõi nước uống" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/buttonHistory"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Lịch sử sức khỏe" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/buttonStats"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Thống kê" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/buttonReminder"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Nhắc nhở" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/buttonProfile"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Chỉnh sửa hồ sơ" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/buttonLogout"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="&#272;&#259;ng xu&#7845;t"
-            app:backgroundTint="@color/health_warning" />
-    </LinearLayout>
-</ScrollView>
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNavigation"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/white"
+        app:itemIconTint="@color/home_bottom_nav_item"
+        app:itemTextColor="@color/home_bottom_nav_item"
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/home_bottom_nav" />
+</LinearLayout>
