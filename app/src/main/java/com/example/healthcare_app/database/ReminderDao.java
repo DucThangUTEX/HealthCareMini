@@ -6,6 +6,7 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 
 import com.example.healthcare_app.models.Reminder;
+import com.example.healthcare_app.utils.DateUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -60,11 +61,8 @@ public class ReminderDao {
         return reminders;
     }
 
-    public List<Reminder> getRemindersByUserId(int userId) {
-        return getAll(userId);
-    }
-
-    public Reminder getNextActive(int userId) {
+    public List<Reminder> getAllActive(int userId) {
+        List<Reminder> reminders = new ArrayList<>();
         SQLiteDatabase db = helper.getReadableDatabase();
         try (Cursor cursor = db.query(
                 DatabaseHelper.TABLE_REMINDER,
@@ -73,14 +71,46 @@ public class ReminderDao {
                 new String[]{String.valueOf(userId)},
                 null,
                 null,
-                "time ASC",
-                "1"
+                "time ASC, id DESC"
         )) {
-            if (cursor.moveToFirst()) {
-                return map(cursor);
+            while (cursor.moveToNext()) {
+                reminders.add(map(cursor));
             }
         }
-        return null;
+        return reminders;
+    }
+
+    public Reminder getNextActive(int userId) {
+        Reminder nextReminder = null;
+        long nearestTime = Long.MAX_VALUE;
+        for (Reminder reminder : getAllActive(userId)) {
+            long triggerTime = nextTriggerMillis(reminder);
+            if (triggerTime < nearestTime) {
+                nearestTime = triggerTime;
+                nextReminder = reminder;
+            }
+        }
+        return nextReminder;
+    }
+
+    public boolean setActive(int userId, long reminderId, boolean active) {
+        ContentValues values = new ContentValues();
+        values.put("is_active", active ? 1 : 0);
+        SQLiteDatabase db = helper.getWritableDatabase();
+        return db.update(
+                DatabaseHelper.TABLE_REMINDER,
+                values,
+                "id = ? AND user_id = ?",
+                new String[]{String.valueOf(reminderId), String.valueOf(userId)}
+        ) > 0;
+    }
+
+    private long nextTriggerMillis(Reminder reminder) {
+        try {
+            return DateUtils.nextTriggerMillis(reminder.getTime());
+        } catch (Exception e) {
+            return Long.MAX_VALUE;
+        }
     }
 
     private ContentValues toValues(Reminder reminder) {

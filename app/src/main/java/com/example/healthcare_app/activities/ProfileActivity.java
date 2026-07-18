@@ -7,14 +7,18 @@ import android.widget.EditText;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.healthcare_app.R;
+import com.example.healthcare_app.database.ReminderDao;
 import com.example.healthcare_app.database.UserProfileDao;
+import com.example.healthcare_app.models.Reminder;
 import com.example.healthcare_app.models.UserProfile;
+import com.example.healthcare_app.services.ReminderScheduler;
 import com.example.healthcare_app.utils.SessionManager;
 import com.example.healthcare_app.utils.ToastUtils;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
+import java.util.List;
 import java.util.Locale;
 
 public class ProfileActivity extends AppCompatActivity {
@@ -165,12 +169,21 @@ public class ProfileActivity extends AppCompatActivity {
     }
 
     private void logout() {
+        cancelCurrentUserReminders();
         sessionManager.logout();
         ToastUtils.showShort(this, "\u0110\u00e3 \u0111\u0103ng xu\u1ea5t");
         Intent intent = new Intent(this, LoginActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);
         finish();
+    }
+
+    private void cancelCurrentUserReminders() {
+        List<Reminder> reminders = new ReminderDao(this).getAll(currentUserId);
+        ReminderScheduler scheduler = new ReminderScheduler();
+        for (Reminder reminder : reminders) {
+            scheduler.cancelReminder(this, reminder);
+        }
     }
 
     private void clearValidationErrors() {

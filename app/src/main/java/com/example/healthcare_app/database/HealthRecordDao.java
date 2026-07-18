@@ -3,6 +3,7 @@ package com.example.healthcare_app.database;
 import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
+import android.database.SQLException;
 import android.database.sqlite.SQLiteDatabase;
 
 import com.example.healthcare_app.models.HealthRecord;
@@ -19,17 +20,25 @@ public class HealthRecordDao {
 
     public long insert(HealthRecord record) {
         SQLiteDatabase db = helper.getWritableDatabase();
-        return db.insert(DatabaseHelper.TABLE_HEALTH_RECORD, null, toValues(record));
+        try {
+            return db.insert(DatabaseHelper.TABLE_HEALTH_RECORD, null, toValues(record));
+        } catch (SQLException e) {
+            return -1;
+        }
     }
 
     public boolean update(HealthRecord record) {
         SQLiteDatabase db = helper.getWritableDatabase();
-        return db.update(
-                DatabaseHelper.TABLE_HEALTH_RECORD,
-                toValues(record),
-                "id = ? AND user_id = ?",
-                new String[]{String.valueOf(record.getId()), String.valueOf(record.getUserId())}
-        ) > 0;
+        try {
+            return db.update(
+                    DatabaseHelper.TABLE_HEALTH_RECORD,
+                    toValues(record),
+                    "id = ? AND user_id = ?",
+                    new String[]{String.valueOf(record.getId()), String.valueOf(record.getUserId())}
+            ) > 0;
+        } catch (SQLException e) {
+            return false;
+        }
     }
 
     public boolean delete(int userId, long id) {
@@ -98,12 +107,23 @@ public class HealthRecordDao {
         return null;
     }
 
-    public HealthRecord getTodayHealthRecord(int userId, String date) {
-        return getLatestByDate(userId, date);
-    }
-
-    public List<HealthRecord> getRecordsByUserId(int userId) {
-        return getAllDesc(userId);
+    public HealthRecord getRecordByDateExcludingId(int userId, String date, long excludedRecordId) {
+        SQLiteDatabase db = helper.getReadableDatabase();
+        try (Cursor cursor = db.query(
+                DatabaseHelper.TABLE_HEALTH_RECORD,
+                null,
+                "user_id = ? AND date = ? AND id != ?",
+                new String[]{String.valueOf(userId), date, String.valueOf(excludedRecordId)},
+                null,
+                null,
+                "id DESC",
+                "1"
+        )) {
+            if (cursor.moveToFirst()) {
+                return map(cursor);
+            }
+        }
+        return null;
     }
 
     public List<HealthRecord> getAllDesc(int userId) {

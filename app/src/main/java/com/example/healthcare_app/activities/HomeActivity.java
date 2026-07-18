@@ -16,7 +16,6 @@ import com.example.healthcare_app.database.AIInsightDao;
 import com.example.healthcare_app.database.HealthRecordDao;
 import com.example.healthcare_app.database.ReminderDao;
 import com.example.healthcare_app.database.UserProfileDao;
-import com.example.healthcare_app.database.WaterLogDao;
 import com.example.healthcare_app.models.AIInsightLog;
 import com.example.healthcare_app.models.HealthRecord;
 import com.example.healthcare_app.models.Reminder;
@@ -52,7 +51,6 @@ public class HomeActivity extends AppCompatActivity {
 
     private UserProfileDao profileDao;
     private HealthRecordDao recordDao;
-    private WaterLogDao waterLogDao;
     private ReminderDao reminderDao;
     private AIInsightDao insightDao;
     private SessionManager sessionManager;
@@ -74,7 +72,6 @@ public class HomeActivity extends AppCompatActivity {
 
         profileDao = new UserProfileDao(this);
         recordDao = new HealthRecordDao(this);
-        waterLogDao = new WaterLogDao(this);
         reminderDao = new ReminderDao(this);
         insightDao = new AIInsightDao(this);
 
@@ -184,9 +181,7 @@ public class HomeActivity extends AppCompatActivity {
         double displayBmi = latestRecord == null
                 ? BmiUtils.calculateBmi(profile.getInitialWeight(), profile.getHeight())
                 : latestRecord.getBmi();
-        int waterFromLog = waterLogDao.getTotalByDate(currentUserId, today);
-        int waterFromRecord = todayRecord == null ? 0 : todayRecord.getWaterMl();
-        int waterTotal = Math.max(waterFromLog, waterFromRecord);
+        int waterTotal = todayRecord == null ? 0 : todayRecord.getWaterMl();
         int waterPercent = profile.getTargetWaterMl() <= 0 ? 0 : Math.min(100, waterTotal * 100 / profile.getTargetWaterMl());
 
         textWeight.setText(String.format(Locale.getDefault(), "C\u00e2n n\u1eb7ng m\u1edbi nh\u1ea5t: %.1f kg", displayWeight));

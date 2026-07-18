@@ -14,6 +14,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String TABLE_WATER_LOG = "WaterLog";
     public static final String TABLE_REMINDER = "Reminder";
     public static final String TABLE_AI_INSIGHT_LOG = "AIInsightLog";
+    private static final String INDEX_HEALTH_RECORD_USER_DATE = "idx_health_record_user_date";
 
     public DatabaseHelper(Context context) {
         super(context, Constants.DATABASE_NAME, null, Constants.DATABASE_VERSION);
@@ -47,6 +48,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + "total_calories INTEGER,"
                 + "note TEXT"
                 + ")");
+        createHealthRecordUserDateIndex(db);
 
         db.execSQL("CREATE TABLE " + TABLE_WATER_LOG + " ("
                 + "id INTEGER PRIMARY KEY AUTOINCREMENT,"
@@ -86,6 +88,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             addColumnIfMissing(db, TABLE_REMINDER, "user_id", "INTEGER DEFAULT 0");
             addColumnIfMissing(db, TABLE_AI_INSIGHT_LOG, "user_id", "INTEGER DEFAULT 0");
         }
+        if (oldVersion < 3) {
+            removeDuplicateHealthRecords(db);
+            createHealthRecordUserDateIndex(db);
+        }
     }
 
     private void createUserTable(SQLiteDatabase db) {
@@ -102,6 +108,20 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         if (!columnExists(db, tableName, columnName)) {
             db.execSQL("ALTER TABLE " + tableName + " ADD COLUMN " + columnName + " " + columnDefinition);
         }
+    }
+
+    private void removeDuplicateHealthRecords(SQLiteDatabase db) {
+        db.execSQL("DELETE FROM " + TABLE_HEALTH_RECORD
+                + " WHERE id NOT IN ("
+                + "SELECT latest_id FROM ("
+                + "SELECT MAX(id) AS latest_id FROM " + TABLE_HEALTH_RECORD
+                + " GROUP BY user_id, date"
+                + "))");
+    }
+
+    private void createHealthRecordUserDateIndex(SQLiteDatabase db) {
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS " + INDEX_HEALTH_RECORD_USER_DATE
+                + " ON " + TABLE_HEALTH_RECORD + " (user_id, date)");
     }
 
     private boolean columnExists(SQLiteDatabase db, String tableName, String columnName) {

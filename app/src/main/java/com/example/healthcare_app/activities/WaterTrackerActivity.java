@@ -1,5 +1,6 @@
 package com.example.healthcare_app.activities;
 
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.ProgressBar;
@@ -61,28 +62,73 @@ public class WaterTrackerActivity extends AppCompatActivity {
         refresh();
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (recordDao != null && profile != null) {
+            refresh();
+        }
+    }
+
     private void addWater(int amountMl) {
         String today = DateUtils.today();
-        waterLogDao.insert(currentUserId, today, amountMl);
-        int newTotal = currentTotal + amountMl;
-        recordDao.updateWaterForDate(currentUserId, today, newTotal);
+        HealthRecord todayRecord = recordDao.getLatestByDate(currentUserId, today);
+        if (todayRecord == null) {
+            showMissingTodayRecordDialog();
+            return;
+        }
+
+        int newTotal = todayRecord.getWaterMl() + amountMl;
+        if (!recordDao.updateWaterForDate(currentUserId, today, newTotal)) {
+            ToastUtils.showShort(this, getString(R.string.water_update_failed));
+            return;
+        }
+
+        long logId = waterLogDao.insert(currentUserId, today, amountMl);
+        if (logId <= 0) {
+            ToastUtils.showShort(this, getString(R.string.water_log_save_failed));
+            refresh();
+            return;
+        }
+
         ToastUtils.showShort(this, "Đã thêm " + amountMl + "ml");
         refresh();
     }
 
     private void refresh() {
         String today = DateUtils.today();
-        int logTotal = waterLogDao.getTotalByDate(currentUserId, today);
         HealthRecord todayRecord = recordDao.getLatestByDate(currentUserId, today);
-        int recordWater = todayRecord == null ? 0 : todayRecord.getWaterMl();
-        currentTotal = Math.max(logTotal, recordWater);
         int target = profile.getTargetWaterMl();
+        if (todayRecord == null) {
+            showNoTodayRecordState(target);
+            return;
+        }
+
+        currentTotal = todayRecord.getWaterMl();
         int percent = target <= 0 ? 0 : Math.min(100, currentTotal * 100 / target);
 
         textWaterTarget.setText("Mục tiêu: " + target + "ml/ngày");
         textWaterTotal.setText("Đã uống: " + currentTotal + "ml");
         textWaterProgress.setText("Hoàn thành: " + percent + "%");
         progressWater.setProgress(percent);
+    }
+
+    private void showNoTodayRecordState(int target) {
+        currentTotal = 0;
+        textWaterTarget.setText("Mục tiêu: " + target + "ml/ngày");
+        textWaterTotal.setText(R.string.water_no_record_total);
+        textWaterProgress.setText(R.string.water_no_record_progress);
+        progressWater.setProgress(0);
+    }
+
+    private void showMissingTodayRecordDialog() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.water_missing_record_title)
+                .setMessage(R.string.water_missing_record_message)
+                .setPositiveButton(R.string.water_create_record, (dialog, which) ->
+                        startActivity(new Intent(this, AddHealthRecordActivity.class)))
+                .setNegativeButton(R.string.common_cancel, null)
+                .show();
     }
 
     private void openLoginWithInvalidSession() {

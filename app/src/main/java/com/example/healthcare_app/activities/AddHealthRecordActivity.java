@@ -1,6 +1,7 @@
 package com.example.healthcare_app.activities;
 
 import android.app.AlertDialog;
+import android.app.DatePickerDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
@@ -20,14 +21,15 @@ import com.example.healthcare_app.models.AIInsightLog;
 import com.example.healthcare_app.models.HealthRecord;
 import com.example.healthcare_app.models.UserProfile;
 import com.example.healthcare_app.services.AIService;
+import com.example.healthcare_app.utils.AIConsentHelper;
 import com.example.healthcare_app.utils.AIResponseFormatter;
 import com.example.healthcare_app.utils.BmiUtils;
-import com.example.healthcare_app.utils.Constants;
 import com.example.healthcare_app.utils.DateUtils;
 import com.example.healthcare_app.utils.SessionManager;
 import com.example.healthcare_app.utils.ToastUtils;
 import com.google.android.material.button.MaterialButton;
 
+import java.util.Calendar;
 import java.util.Locale;
 
 public class AddHealthRecordActivity extends AppCompatActivity {
@@ -115,7 +117,8 @@ public class AddHealthRecordActivity extends AppCompatActivity {
         addWatcher(editWeight, this::updateBmiPreview);
         addWatcher(editWater, this::updateWaterPercent);
 
-        buttonEstimateCalories.setOnClickListener(v -> estimateCalories());
+        editDate.setOnClickListener(v -> showDatePicker());
+        buttonEstimateCalories.setOnClickListener(v -> AIConsentHelper.runWithConsent(this, this::estimateCalories));
         findViewById(R.id.buttonSaveRecord).setOnClickListener(v -> saveRecord());
         buttonDeleteRecord.setOnClickListener(v -> confirmDelete());
     }
@@ -162,27 +165,62 @@ public class AddHealthRecordActivity extends AppCompatActivity {
         setAiLoading(true);
         aiService.estimateCaloriesFromMealText(mealsText, result -> {
             setAiLoading(false);
-            if (result.success && result.totalCalories > 0) {
+            if (result.success) {
+                if (!isValidAiCalories(result.totalCalories)) {
+                    showInvalidAiCalories();
+                    return;
+                }
                 editCalories.setText(String.valueOf(result.totalCalories));
                 textCaloriesWarning.setText(result.note);
                 ToastUtils.showShort(this, "Đã ước tính calo bằng AI");
             } else {
-                String errorMessage = result.errorMessage == null ? "" : result.errorMessage;
-                if (isQuotaError(errorMessage)) {
-                    String quotaMessage = "Gemini đang bị giới hạn quota, bạn có thể nhập calo thủ công hoặc thử lại sau.";
-                    textCaloriesWarning.setText(quotaMessage);
-                    ToastUtils.showLong(this, quotaMessage);
-                } else {
-                    if (errorMessage.trim().isEmpty()) {
-                        errorMessage = "Không thể kết nối AI lúc này, bạn có thể nhập calo thủ công.";
-                    }
-                    editCalories.setText(String.valueOf(Constants.DEFAULT_FALLBACK_CALORIES));
-                    textCaloriesWarning.setText("Không thể kết nối AI lúc này. App tạm dùng "
-                            + Constants.DEFAULT_FALLBACK_CALORIES + " kcal, bạn có thể nhập tay.");
-                    ToastUtils.showLong(this, errorMessage);
-                }
+                showCalorieEstimateError(result.errorMessage);
             }
         });
+    }
+
+    private boolean isValidAiCalories(int totalCalories) {
+        return totalCalories >= 1 && totalCalories <= 10000;
+    }
+
+    private void showInvalidAiCalories() {
+        String message = getString(R.string.ai_calorie_invalid_result);
+        textCaloriesWarning.setText(message);
+        ToastUtils.showLong(this, message);
+    }
+
+    private void showCalorieEstimateError(String errorMessage) {
+        String message = getString(R.string.ai_calorie_estimate_failed);
+        if (isQuotaError(errorMessage)) {
+            textCaloriesWarning.setText(getString(R.string.ai_quota_message_format, message));
+        } else {
+            textCaloriesWarning.setText(message);
+        }
+        ToastUtils.showLong(this, message);
+    }
+
+    private void showDatePicker() {
+        Calendar calendar = getDatePickerCalendar();
+        DatePickerDialog dialog = new DatePickerDialog(
+                this,
+                (view, year, month, dayOfMonth) ->
+                        editDate.setText(String.format(Locale.US, "%04d-%02d-%02d", year, month + 1, dayOfMonth)),
+                calendar.get(Calendar.YEAR),
+                calendar.get(Calendar.MONTH),
+                calendar.get(Calendar.DAY_OF_MONTH)
+        );
+        dialog.show();
+    }
+
+    private Calendar getDatePickerCalendar() {
+        Calendar calendar = Calendar.getInstance();
+        String dateText = editDate.getText().toString().trim();
+        if (!DateUtils.isValidDate(dateText)) {
+            return calendar;
+        }
+        String[] parts = dateText.split("-");
+        calendar.set(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]) - 1, Integer.parseInt(parts[2]));
+        return calendar;
     }
 
     private void saveRecord() {
@@ -192,31 +230,61 @@ public class AddHealthRecordActivity extends AppCompatActivity {
         Double sleep = readDouble(editSleep);
         Integer calories = readInt(editCalories);
 
-        if (!DateUtils.isValidDate(date)) {
-            ToastUtils.showShort(this, "Vui lòng nhập ngày đúng định dạng yyyy-MM-dd");
-            return;
-        }
-        if (weight == null || weight <= 0) {
-            ToastUtils.showShort(this, "Vui lòng nhập cân nặng hợp lệ");
-            return;
-        }
-        if (water == null || water < 0) {
-            ToastUtils.showShort(this, "Vui lòng nhập lượng nước hợp lệ");
-            return;
-        }
-        if (sleep == null || sleep < 0) {
-            ToastUtils.showShort(this, "Vui lòng nhập số giờ ngủ hợp lệ");
-            return;
-        }
-        if (calories == null || calories < 0) {
-            ToastUtils.showShort(this, "Vui lòng nhập lượng calo hợp lệ");
+        if (!validateRecordInput(date, weight, water, sleep, calories)) {
             return;
         }
 
-        HealthRecord record = editingRecordId > 0 ? recordDao.getById(currentUserId, editingRecordId) : new HealthRecord();
-        if (record == null) {
-            record = new HealthRecord();
+        HealthRecord existingRecord = recordDao.getRecordByDateExcludingId(currentUserId, date, editingRecordId);
+        if (existingRecord != null) {
+            showDuplicateRecordDialog(existingRecord);
+            return;
         }
+
+        HealthRecord record = getRecordForSaving();
+        if (record == null) {
+            return;
+        }
+        fillRecord(record, date, weight, water, sleep, calories);
+        saveValidatedRecord(record);
+    }
+
+    private boolean validateRecordInput(String date, Double weight, Integer water, Double sleep, Integer calories) {
+        if (!DateUtils.isValidDate(date)) {
+            ToastUtils.showShort(this, "Vui lòng nhập ngày đúng định dạng yyyy-MM-dd");
+            return false;
+        }
+        if (weight == null || weight <= 0) {
+            ToastUtils.showShort(this, "Vui lòng nhập cân nặng hợp lệ");
+            return false;
+        }
+        if (water == null || water < 0) {
+            ToastUtils.showShort(this, "Vui lòng nhập lượng nước hợp lệ");
+            return false;
+        }
+        if (sleep == null || sleep < 0) {
+            ToastUtils.showShort(this, "Vui lòng nhập số giờ ngủ hợp lệ");
+            return false;
+        }
+        if (calories == null || calories < 0) {
+            ToastUtils.showShort(this, "Vui lòng nhập lượng calo hợp lệ");
+            return false;
+        }
+        return true;
+    }
+
+    private HealthRecord getRecordForSaving() {
+        if (editingRecordId <= 0) {
+            return new HealthRecord();
+        }
+
+        HealthRecord record = recordDao.getById(currentUserId, editingRecordId);
+        if (record == null) {
+            ToastUtils.showShort(this, getString(R.string.health_record_edit_missing));
+        }
+        return record;
+    }
+
+    private void fillRecord(HealthRecord record, String date, double weight, int water, double sleep, int calories) {
         record.setUserId(currentUserId);
         record.setDate(date);
         record.setWeight(weight);
@@ -226,15 +294,39 @@ public class AddHealthRecordActivity extends AppCompatActivity {
         record.setMealsText(editMeals.getText().toString().trim());
         record.setTotalCalories(calories);
         record.setNote(editNote.getText().toString().trim());
+    }
 
+    private void saveValidatedRecord(HealthRecord record) {
         if (editingRecordId > 0) {
-            recordDao.update(record);
+            if (!recordDao.update(record)) {
+                ToastUtils.showShort(this, getString(R.string.health_record_update_failed));
+                return;
+            }
             ToastUtils.showShort(this, "Đã cập nhật bản ghi");
         } else {
-            recordDao.insert(record);
+            long newRecordId = recordDao.insert(record);
+            if (newRecordId <= 0) {
+                ToastUtils.showShort(this, getString(R.string.health_record_save_failed));
+                return;
+            }
             ToastUtils.showShort(this, "Đã lưu bản ghi");
         }
         finish();
+    }
+
+    private void showDuplicateRecordDialog(HealthRecord existingRecord) {
+        new AlertDialog.Builder(this)
+                .setMessage(R.string.health_record_duplicate_message)
+                .setPositiveButton(R.string.health_record_open_existing, (dialog, which) -> openExistingRecord(existingRecord))
+                .setNegativeButton(R.string.common_cancel, null)
+                .show();
+    }
+
+    private void openExistingRecord(HealthRecord existingRecord) {
+        editingRecordId = existingRecord.getId();
+        loadRecord(editingRecordId);
+        updateBmiPreview();
+        updateWaterPercent();
     }
 
     private void confirmDelete() {

@@ -1,3 +1,23 @@
 <resources>
     <string name="app_name">HealthCare Mini</string>
+    <string name="ai_consent_title">Sử dụng dữ liệu với AI</string>
+    <string name="ai_consent_message">Mô tả bữa ăn và dữ liệu sức khỏe trong ngày sẽ được gửi đến Gemini để tạo kết quả tham khảo. Không nhập thông tin định danh hoặc dữ liệu y tế nhạy cảm.</string>
+    <string name="ai_consent_accept">Đồng ý và tiếp tục</string>
+    <string name="common_cancel">Hủy</string>
+    <string name="ai_calorie_invalid_result">Kết quả AI không hợp lệ. Vui lòng nhập calo thủ công.</string>
+    <string name="ai_calorie_estimate_failed">Không thể ước tính calo. Vui lòng nhập thủ công hoặc thử lại sau.</string>
+    <string name="ai_quota_message_format">Gemini đang bị giới hạn quota. %1$s</string>
+    <string name="health_record_edit_missing">Không tìm thấy bản ghi cần sửa</string>
+    <string name="health_record_update_failed">Không thể cập nhật bản ghi</string>
+    <string name="health_record_save_failed">Không thể lưu bản ghi</string>
+    <string name="health_record_duplicate_message">Ngày này đã có bản ghi sức khỏe.</string>
+    <string name="health_record_open_existing">Mở bản ghi</string>
+    <string name="water_update_failed">Không thể cập nhật lượng nước</string>
+    <string name="water_log_save_failed">Đã cập nhật tổng nước nhưng chưa lưu được lịch sử</string>
+    <string name="water_missing_record_title">Chưa có bản ghi hôm nay</string>
+    <string name="water_missing_record_message">Bạn cần tạo bản ghi sức khỏe hôm nay trước khi cộng nước.</string>
+    <string name="water_create_record">Tạo bản ghi</string>
+    <string name="water_no_record_total">Chưa có bản ghi hôm nay</string>
+    <string name="water_no_record_progress">Hãy tạo bản ghi sức khỏe hôm nay trước khi cộng nước.</string>
+    <string name="ai_local_fallback_header">Không phải kết quả Gemini. Đây là gợi ý tạm thời từ logic local của ứng dụng:</string>
 </resources>

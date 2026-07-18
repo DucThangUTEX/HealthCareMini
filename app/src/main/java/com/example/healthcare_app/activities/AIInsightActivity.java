@@ -12,11 +12,11 @@ import com.example.healthcare_app.R;
 import com.example.healthcare_app.database.AIInsightDao;
 import com.example.healthcare_app.database.HealthRecordDao;
 import com.example.healthcare_app.database.UserProfileDao;
-import com.example.healthcare_app.database.WaterLogDao;
 import com.example.healthcare_app.models.AIInsightLog;
 import com.example.healthcare_app.models.HealthRecord;
 import com.example.healthcare_app.models.UserProfile;
 import com.example.healthcare_app.services.AIService;
+import com.example.healthcare_app.utils.AIConsentHelper;
 import com.example.healthcare_app.utils.AIResponseFormatter;
 import com.example.healthcare_app.utils.BmiUtils;
 import com.example.healthcare_app.utils.DateUtils;
@@ -67,7 +67,7 @@ public class AIInsightActivity extends AppCompatActivity {
 
         insightDao = new AIInsightDao(this);
         loadData();
-        buttonRunInsight.setOnClickListener(v -> runAiInsight());
+        buttonRunInsight.setOnClickListener(v -> AIConsentHelper.runWithConsent(this, this::runAiInsight));
     }
 
     private void loadData() {
@@ -148,8 +148,7 @@ public class AIInsightActivity extends AppCompatActivity {
     }
 
     private int getWaterForDate() {
-        int logWater = new WaterLogDao(this).getTotalByDate(currentUserId, recordDate);
-        return Math.max(logWater, record.getWaterMl());
+        return record.getWaterMl();
     }
 
     private String emptyToDash(String value) {
@@ -215,7 +214,7 @@ public class AIInsightActivity extends AppCompatActivity {
             advice.add("Theo dõi lại cân nặng, nước uống, giấc ngủ và calo mỗi ngày để điều chỉnh kịp thời.");
         }
 
-        return "Gemini API đang bị giới hạn quota/model, dưới đây là gợi ý tạm thời từ logic local:\n\n"
+        return getString(R.string.ai_local_fallback_header) + "\n\n"
                 + "Tóm tắt:\n" + summary + "\n\n"
                 + "Calo:\n" + calorieComment + "\n\n"
                 + "Nước uống:\n" + waterComment + "\n\n"

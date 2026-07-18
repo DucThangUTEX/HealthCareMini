@@ -10,6 +10,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.example.healthcare_app.R;
 import com.example.healthcare_app.database.UserDao;
 import com.example.healthcare_app.database.UserProfileDao;
+import com.example.healthcare_app.services.ReminderScheduler;
 import com.example.healthcare_app.utils.SessionManager;
 import com.example.healthcare_app.utils.NotificationUtils;
 import com.example.healthcare_app.utils.ToastUtils;
@@ -41,6 +42,8 @@ public class SplashActivity extends AppCompatActivity {
                 finish();
                 return;
             }
+
+            new ReminderScheduler().rescheduleAll(this, userId);
 
             UserProfileDao profileDao = new UserProfileDao(this);
             Intent intent;

@@ -11,6 +11,7 @@ import com.example.healthcare_app.R;
 import com.example.healthcare_app.database.UserDao;
 import com.example.healthcare_app.database.UserProfileDao;
 import com.example.healthcare_app.models.User;
+import com.example.healthcare_app.services.ReminderScheduler;
 import com.example.healthcare_app.utils.SessionManager;
 import com.example.healthcare_app.utils.ToastUtils;
 
@@ -62,6 +63,7 @@ public class LoginActivity extends AppCompatActivity {
         }
 
         sessionManager.saveLoginSession(user);
+        new ReminderScheduler().rescheduleAll(this, user.getId());
         ToastUtils.showShort(this, "\u0110\u0103ng nh\u1eadp th\u00e0nh c\u00f4ng");
         openNextScreen(user.getId());
     }

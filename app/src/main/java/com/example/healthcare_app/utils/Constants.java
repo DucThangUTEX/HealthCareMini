@@ -5,7 +5,7 @@ public final class Constants {
     }
 
     public static final String DATABASE_NAME = "healthcare_mini.db";
-    public static final int DATABASE_VERSION = 2;
+    public static final int DATABASE_VERSION = 3;
 
     public static final String DATE_FORMAT = "yyyy-MM-dd";
     public static final String DATE_TIME_FORMAT = "yyyy-MM-dd HH:mm:ss";
@@ -20,7 +20,6 @@ public final class Constants {
         return "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent";
     }
 
-    public static final int DEFAULT_FALLBACK_CALORIES = 400;
     public static final String NOTIFICATION_CHANNEL_ID = "healthcare_reminders";
     public static final String NOTIFICATION_CHANNEL_NAME = "Nhắc nhở sức khỏe";
 
